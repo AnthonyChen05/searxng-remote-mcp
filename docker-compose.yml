@@ -1,0 +1,27 @@
+services:
+  scarlet-mcp:
+    build: .
+    container_name: scarlet-mcp
+    ports:
+      - "${PORT:-3100}:3100"
+    environment:
+      # URL of your SearXNG instance.
+      # Using the internal Docker network hostname is preferred over an external URL.
+      - SEARXNG_BASE_URL=${SEARXNG_BASE_URL:-http://searxng:8080}
+      # Port this server listens on inside the container (must match EXPOSE in Dockerfile)
+      - PORT=${PORT:-3100}
+      # Timeout in milliseconds for all outbound HTTP requests
+      - FETCH_TIMEOUT=${FETCH_TIMEOUT:-15000}
+      # Maximum response body size in bytes (default 5 MB)
+      - FETCH_MAX_SIZE=${FETCH_MAX_SIZE:-5242880}
+      # User-Agent sent with page-fetch requests
+      - USER_AGENT=${USER_AGENT:-Mozilla/5.0 (compatible; ScarletMCP/1.0)}
+      # In-memory rate limit: max requests per minute per IP
+      - RATE_LIMIT_PER_MINUTE=${RATE_LIMIT_PER_MINUTE:-60}
+    restart: unless-stopped
+    networks:
+      - proxy   # Adjust this to match the Docker network your SearXNG container is on
+
+networks:
+  proxy:
+    external: true
